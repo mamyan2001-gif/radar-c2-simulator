@@ -37,6 +37,12 @@ make serve
 
 Press **EXEC** (or `E`) to start the simulation. Use profile `dev` or `demo`.
 
+## Screenshots
+
+| Tactical display (PPI) | Dashboard overview |
+|------------------------|-------------------|
+| ![PPI display](docs/assets/1.png) | ![Dashboard](docs/assets/2.png) |
+
 ## Demo script
 
 Follow the rehearsed [3-minute walkthrough](docs/DEMO.md) for portfolio presentations or GIF recording.
