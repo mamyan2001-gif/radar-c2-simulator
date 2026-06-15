@@ -1,0 +1,11 @@
+profile: demo
+sample_rate_hz: 10000000
+max_range_m: 60000
+detection_threshold: 0.15
+simulation_dt_s: 0.05
+scenario_seed: 7
+scenario_file: scenarios/training.yaml
+comm_mode: sim
+enable_adsb_fusion: true
+enable_multi_radar: true
+geofence_alert_m: 12000

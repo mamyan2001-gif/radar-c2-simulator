@@ -1,0 +1,33 @@
+name: training_intercept
+seed: 7
+max_aircraft: 8
+spawn_radius_m: [5000, 45000]
+speed_mps: [150, 400]
+geofence:
+  center_x_m: 5000
+  center_y_m: 0
+  radius_m: 15000
+  label: NO-FLY CORRIDOR
+environment:
+  clutter_level: 0.25
+  weather_attenuation_db: 4.5
+  rain_zone:
+    enabled: true
+    center_x_m: 10000
+    center_y_m: 10000
+    radius_m: 8000
+    attenuation_db: 8.0
+threats:
+  ecm:
+    enabled: true
+    false_target_count: 3
+    jamming_probability: 0.1
+waypoints:
+  - id: 3
+    points:
+      - [30000, 0]
+      - [10000, 15000]
+      - [-5000, 5000]
+    speed_mps: 250
+    rcs_dbsm: 15
+    altitude_m: 10000

@@ -1,0 +1,41 @@
+name: default_patrol
+seed: 42
+max_aircraft: 5
+spawn_radius_m: [8000, 35000]
+speed_mps: [100, 320]
+geofence:
+  center_x_m: 0
+  center_y_m: 0
+  radius_m: 12000
+  label: RESTRICTED ZONE
+environment:
+  clutter_level: 0.15
+  weather_attenuation_db: 2.0
+  rain_zone:
+    enabled: false
+threats:
+  ecm:
+    enabled: false
+    false_target_count: 0
+aircraft:
+  - id: 1
+    x_m: 8000
+    y_m: 5000
+    vx_mps: -180
+    vy_mps: 120
+    rcs_dbsm: 12
+    altitude_m: 9000
+  - id: 2
+    x_m: -12000
+    y_m: 9000
+    vx_mps: 150
+    vy_mps: -100
+    rcs_dbsm: 8
+    altitude_m: 7500
+  - id: 3
+    x_m: 6000
+    y_m: -11000
+    vx_mps: -80
+    vy_mps: -200
+    rcs_dbsm: 15
+    altitude_m: 8500

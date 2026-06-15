@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RADAR C2 // TACTICAL DISPLAY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/style.css?v=10" />
+</head>
+<body>
+  <div class="c2-console">
+    <!-- SYSTEM STATUS BAR -->
+    <header class="sysbar">
+      <div class="sysbar-block sysbar-id">
+        <span class="sysbar-label">SYS</span>
+        <strong>RADAR C2 TDP</strong>
+      </div>
+      <div class="sysbar-block">
+        <span class="sysbar-label">MODE</span>
+        <span class="sysbar-val" id="sys-mode">STBY</span>
+      </div>
+      <div class="sysbar-block">
+        <span class="sysbar-label">LINK</span>
+        <span class="sysbar-val" id="sys-comm">SIM</span>
+      </div>
+      <div class="sysbar-block sysbar-wide">
+        <span class="sysbar-label">SCENARIO</span>
+        <span class="sysbar-val" id="sys-scenario">—</span>
+      </div>
+      <div class="sysbar-block">
+        <span class="sysbar-label">SCAN</span>
+        <span class="sysbar-val" id="sys-scan">12 RPM</span>
+      </div>
+      <div class="sysbar-block">
+        <span class="sysbar-label">PRI</span>
+        <span class="sysbar-val" id="sys-pri">410 µs</span>
+      </div>
+      <div class="sysbar-block">
+        <span class="sysbar-label">RF</span>
+        <span class="sysbar-val" id="sys-freq">10 MHz</span>
+      </div>
+      <div class="sysbar-block">
+        <span class="sysbar-label">SEC</span>
+        <span class="sysbar-val" id="sys-sector">360°</span>
+      </div>
+      <div class="sysbar-block">
+        <span class="sysbar-label">REC</span>
+        <span class="sysbar-val sysbar-rec" id="sys-rec">OFF</span>
+      </div>
+      <div class="sysbar-block sysbar-cursor">
+        <span class="sysbar-label">CURSOR</span>
+        <span class="sysbar-val" id="cursor-readout">RNG — · BRG —</span>
+      </div>
+      <div class="sysbar-block">
+        <span class="sysbar-label">PERF</span>
+        <span class="sysbar-val" id="latency-hud">— FPS</span>
+      </div>
+      <div class="sysbar-block sysbar-actions">
+        <button id="btn-start" class="mil-btn mil-btn-go" type="button">EXEC</button>
+        <button id="btn-stop" class="mil-btn mil-btn-halt" type="button">HALT</button>
+        <span id="status-badge" class="mil-state stopped">STOPPED</span>
+      </div>
+    </header>
+
+    <!-- TACTICAL PANEL GRID -->
+    <div class="panel-grid">
+      <!-- LEFT COLUMN: CONTROL PANELS -->
+      <div class="panel-col panel-col-left" id="sidebar">
+        <section class="mil-panel">
+          <header class="mil-panel-hdr">
+            <span class="mil-panel-id">P1</span>
+            <span class="mil-panel-title">MISSION CONTROL</span>
+          </header>
+          <div class="mil-panel-body">
+            <div class="field"><label for="profile">PROFILE</label><select id="profile"><option value="dev">dev</option></select></div>
+            <div class="field"><label for="scenario">SCENARIO</label><select id="scenario"><option value="default.yaml">default.yaml</option></select></div>
+            <div class="field-row">
+              <div class="field"><label for="seed">SEED</label><input id="seed" type="number" value="42" /></div>
+              <div class="field"><label for="dt">INTVL(s)</label><input id="dt" type="number" value="0.05" step="0.01" min="0.01" /></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mil-panel">
+          <header class="mil-panel-hdr">
+            <span class="mil-panel-id">P2</span>
+            <span class="mil-panel-title">SENSOR CONTROL</span>
+          </header>
+          <div class="mil-panel-body">
+            <label class="mil-check"><input id="ppi-auto-range" type="checkbox" checked /><span>AUTO RNG (PPI)</span></label>
+            <div class="field"><label for="manual-range">MAN RNG — <em id="manual-range-val">15 KM</em></label><input id="manual-range" type="range" min="8" max="60" value="15" /></div>
+            <div class="field"><label for="det-threshold">DET THRESH — <em id="det-threshold-val">0.25</em></label><input id="det-threshold" type="range" min="5" max="90" value="25" /></div>
+            <label class="mil-check"><input id="mti-enable" type="checkbox" checked /><span>MTI FILTER</span></label>
+            <label class="mil-check"><input id="stc-enable" type="checkbox" checked /><span>STC CURVE</span></label>
+            <label class="mil-check"><input id="show-truth" type="checkbox" checked /><span>TRUTH OVL (DEBUG)</span></label>
+            <div class="field-row">
+              <div class="field"><label for="sector-start">SEC START</label><input id="sector-start" type="number" min="0" max="360" value="0" /></div>
+              <div class="field"><label for="sector-end">SEC END</label><input id="sector-end" type="number" min="0" max="360" value="360" /></div>
+            </div>
+            <div class="field"><label for="cfar-pfa">CFAR Pfa — <em id="cfar-pfa-val">1e-4</em></label><input id="cfar-pfa" type="range" min="1" max="100" value="10" /></div>
+            <div class="field-row">
+              <div class="field"><label for="track-init-n">INIT N</label><input id="track-init-n" type="number" min="1" max="10" value="3" /></div>
+              <div class="field"><label for="mti-blind">MTI BLIND m/s</label><input id="mti-blind" type="number" min="0" max="20" step="0.5" value="2" /></div>
+            </div>
+            <div class="mil-btn-row">
+              <button id="btn-export-asterix" class="mil-btn" type="button">ASTERIX</button>
+              <button id="btn-snapshot" class="mil-btn" type="button">SNAPSHOT</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="mil-panel">
+          <header class="mil-panel-hdr">
+            <span class="mil-panel-id">P3</span>
+            <span class="mil-panel-title">REPLAY / RECORD</span>
+          </header>
+          <div class="mil-panel-body">
+            <div class="field"><label for="replay-file">SESSION</label><select id="replay-file"></select></div>
+            <div class="field"><label for="scrubber">TIMELINE</label><input id="scrubber" type="range" min="0" max="0" value="0" disabled /></div>
+            <div class="mil-btn-row">
+              <button id="btn-replay" class="mil-btn" type="button">PLAY</button>
+              <button id="btn-scrub" class="mil-btn" type="button">SCRUB</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="mil-panel mil-panel-metrics">
+          <header class="mil-panel-hdr">
+            <span class="mil-panel-id">P4</span>
+            <span class="mil-panel-title">SYSTEM METRICS</span>
+          </header>
+          <div class="mil-panel-body">
+            <div class="metric-row"><span>TIME</span><span id="stat-time">0.00 S</span></div>
+            <div class="metric-row"><span>TRACKS</span><span id="stat-tracks">0</span></div>
+            <div class="metric-row"><span>TRUTH</span><span id="stat-truth">0</span></div>
+            <div class="metric-row"><span>RMSE</span><span id="stat-rmse">0 M</span></div>
+            <div class="metric-row"><span>PD</span><span id="stat-pd">0%</span></div>
+            <div class="metric-row"><span>FPS</span><span id="stat-fps">0</span></div>
+          </div>
+        </section>
+
+        <section class="mil-panel mil-panel-advanced">
+          <header class="mil-panel-hdr">
+            <span class="mil-panel-id">P11</span>
+            <span class="mil-panel-title">ADVANCED</span>
+          </header>
+          <div class="mil-panel-body">
+            <div class="adv-tabs" role="tablist">
+              <button type="button" class="adv-tab active" data-adv="operator">OPERATOR</button>
+              <button type="button" class="adv-tab" data-adv="integration">INTEG</button>
+              <button type="button" class="adv-tab" data-adv="analysis">ANALYSIS</button>
+              <button type="button" class="adv-tab" data-adv="scenario">SCENARIO</button>
+            </div>
+            <div id="adv-operator" class="adv-pane active">
+              <div class="field"><label for="operator-role">ROLE</label><select id="operator-role"><option value="controller">CONTROLLER</option><option value="viewer">VIEWER</option></select></div>
+              <div class="mil-btn-row">
+                <button id="btn-tag-frd" class="mil-btn" type="button">TAG FRD</button>
+                <button id="btn-tag-hos" class="mil-btn" type="button">TAG HOS</button>
+                <button id="btn-tag-unk" class="mil-btn" type="button">TAG UNK</button>
+              </div>
+              <div class="mil-btn-row">
+                <button id="btn-hold" class="mil-btn" type="button">HOLD</button>
+                <button id="btn-drop" class="mil-btn" type="button">DROP</button>
+                <button id="btn-hook" class="mil-btn" type="button">HOOK</button>
+              </div>
+              <div class="mil-btn-row">
+                <button id="btn-init-trk" class="mil-btn" type="button">INIT TRK</button>
+                <button id="btn-mark" class="mil-btn" type="button">MARK PT</button>
+                <button id="btn-clear-marks" class="mil-btn" type="button">CLR MK</button>
+              </div>
+              <label class="mil-check"><input id="mark-mode" type="checkbox" /><span>MARK MODE (PPI CLICK)</span></label>
+            </div>
+            <div id="adv-integration" class="adv-pane">
+              <label class="mil-check"><input id="asterix-udp" type="checkbox" /><span>ASTERIX UDP :8600</span></label>
+              <label class="mil-check"><input id="json-feed" type="checkbox" /><span>JSON FEED (/api/tracks/json)</span></label>
+              <div class="field"><label for="webhook-url">WEBHOOK URL</label><input id="webhook-url" type="text" placeholder="https://..." /></div>
+              <div class="mil-btn-row">
+                <button id="btn-session-export" class="mil-btn" type="button">EXPORT SESSION</button>
+                <button id="btn-json-feed" class="mil-btn" type="button">JSON SNAP</button>
+              </div>
+            </div>
+            <div id="adv-analysis" class="adv-pane">
+              <div class="field-row">
+                <div class="field"><label for="mc-runs">MC RUNS</label><input id="mc-runs" type="number" value="5" min="1" max="50" /></div>
+                <div class="field"><label for="mc-duration">DUR(s)</label><input id="mc-duration" type="number" value="3" min="1" max="30" step="0.5" /></div>
+              </div>
+              <button id="btn-monte-carlo" class="mil-btn" type="button">RUN MONTE CARLO</button>
+              <div id="mc-result" class="track-detail muted" style="margin-top:0.4rem">—</div>
+            </div>
+            <div id="adv-scenario" class="adv-pane">
+              <button id="btn-load-scenario" class="mil-btn" type="button">LOAD YAML</button>
+              <textarea id="scenario-editor" class="scenario-editor" rows="5" spellcheck="false"></textarea>
+              <button id="btn-save-scenario" class="mil-btn" type="button">SAVE YAML</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- CENTER: PRIMARY TACTICAL DISPLAY -->
+      <div class="panel-col panel-col-center">
+        <section class="mil-panel mil-panel-primary">
+          <header class="mil-panel-hdr mil-panel-hdr-tabs">
+            <span class="mil-panel-id">P5</span>
+            <span class="mil-panel-title">TACTICAL DISPLAY</span>
+            <nav class="view-tabs" role="tablist">
+              <button class="tab active" data-view="ppi" type="button">PPI</button>
+              <button class="tab" data-view="bscope" type="button">B-SCP</button>
+              <button class="tab" data-view="ascope" type="button">A-SCP</button>
+              <button class="tab" data-view="rhi" type="button">RHI</button>
+              <button class="tab" data-view="doppler" type="button">DOP</button>
+              <button class="tab" data-view="map" type="button">MAP</button>
+            </nav>
+          </header>
+          <div class="mil-panel-body mil-panel-body-display">
+            <div class="display-area" id="display-area">
+              <div id="view-ppi" class="view active">
+                <div class="ppi-wrap">
+                  <canvas id="radar" width="600" height="600"></canvas>
+                  <div id="ppi-threat-banner" class="threat-banner hidden"></div>
+                </div>
+              </div>
+              <div id="view-bscope" class="view"><canvas id="bscope" width="800" height="280"></canvas></div>
+              <div id="view-ascope" class="view">
+                <div class="scope-bar">
+                  <label>BRG <input id="ascope-bearing" type="range" min="0" max="359" value="0" /></label>
+                  <span id="ascope-bearing-val">0°</span>
+                </div>
+                <canvas id="ascope" width="800" height="280"></canvas>
+              </div>
+              <div id="view-rhi" class="view"><canvas id="rhi" width="800" height="320"></canvas></div>
+              <div id="view-doppler" class="view"><canvas id="doppler" width="800" height="280"></canvas></div>
+              <div id="view-map" class="view"><div id="map"></div></div>
+            </div>
+            <footer class="sym-legend">
+              <span><i class="sym sym-truth"></i>TRUTH</span>
+              <span><i class="sym sym-radar"></i>RDR</span>
+              <span><i class="sym sym-fused"></i>FUSED</span>
+              <span><i class="sym sym-ecm"></i>ECM</span>
+              <span><i class="sym sym-track"></i>TRK</span>
+              <span><i class="sym sym-friendly"></i>FRD</span>
+              <span><i class="sym sym-hostile"></i>HOS</span>
+              <span><i class="sym sym-coast"></i>CST</span>
+            </footer>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: SA PANELS -->
+      <div class="panel-col panel-col-right">
+        <section class="mil-panel mil-panel-grow">
+          <header class="mil-panel-hdr">
+            <span class="mil-panel-id">P6</span>
+            <span class="mil-panel-title">TRACK PICTURE</span>
+            <span class="mil-panel-badge" id="track-count">0</span>
+          </header>
+          <div class="mil-panel-body mil-panel-body-table">
+            <table class="mil-table">
+              <thead><tr><th>ID</th><th>CLS</th><th>RNG</th><th>BRG</th><th>ALT</th><th>HDG</th><th>Q</th></tr></thead>
+              <tbody id="track-table"><tr><td colspan="7" class="empty">NO TRACKS</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="mil-panel">
+          <header class="mil-panel-hdr">
+            <span class="mil-panel-id">P7</span>
+            <span class="mil-panel-title">SELECTED TRACK</span>
+          </header>
+          <div class="mil-panel-body">
+            <div id="track-detail" class="track-detail muted">SELECT TRACK ON PPI OR P6</div>
+          </div>
+        </section>
+
+        <section class="mil-panel">
+          <header class="mil-panel-hdr">
+            <span class="mil-panel-id">P8</span>
+            <span class="mil-panel-title">ALERTS</span>
+            <button id="btn-ack-all" class="mil-btn mil-btn-sm" type="button">ACK ALL</button>
+          </header>
+          <div class="mil-panel-body">
+            <ul id="alert-list" class="mil-list"><li class="empty">NO ACTIVE ALERTS</li></ul>
+          </div>
+        </section>
+
+        <section class="mil-panel">
+          <header class="mil-panel-hdr">
+            <span class="mil-panel-id">P9</span>
+            <span class="mil-panel-title">IFF / ADS-B FUSION</span>
+          </header>
+          <div class="mil-panel-body mil-panel-body-table">
+            <table class="mil-table">
+              <thead><tr><th>TRK</th><th>CS</th><th>SRC</th><th>OK</th></tr></thead>
+              <tbody id="fusion-table"><tr><td colspan="4" class="empty">NO DATA</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="mil-panel">
+          <header class="mil-panel-hdr"><span class="mil-panel-id">P15</span><span class="mil-panel-title">FPGA / HIL STATUS</span></header>
+          <div class="mil-panel-body" id="hil-panel">
+            <div class="metric-row"><span>LINK</span><span id="hil-comm">—</span></div>
+            <div class="metric-row"><span>TX/RX</span><span id="hil-pkts">—</span></div>
+            <div class="metric-row"><span>LATENCY</span><span id="hil-latency">—</span></div>
+            <div class="metric-row"><span>ECM</span><span id="hil-ecm">—</span></div>
+            <div class="metric-row"><span>PORT</span><span id="hil-port">—</span></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- BOTTOM ROW: DATA PANEL -->
+      <div class="panel-col panel-col-bottom">
+        <section class="mil-panel mil-panel-bottom" id="bottom-panel">
+          <header class="mil-panel-hdr mil-panel-hdr-tabs">
+            <span class="mil-panel-id">P10</span>
+            <span class="mil-panel-title">DATA / LOG</span>
+            <nav class="bottom-tabs">
+              <button class="bottom-tab active" data-panel="tracks" type="button">TRACK DATA</button>
+              <button class="bottom-tab" data-panel="detail" type="button">TRACK DETAIL</button>
+              <button class="bottom-tab" data-panel="alerts" type="button">ALERT LOG</button>
+              <button class="bottom-tab" data-panel="fusion" type="button">FUSION LOG</button>
+              <button class="bottom-tab" data-panel="audit" type="button">AUDIT LOG</button>
+            </nav>
+          </header>
+          <div class="mil-panel-body mil-panel-body-bottom">
+            <div id="panel-tracks" class="bottom-content active">
+              <div class="table-scroll">
+                <table class="mil-table">
+                  <thead><tr><th>ID</th><th>CLASS</th><th>RANGE</th><th>BEARING</th><th>ALT</th><th>HDG</th><th>VEL</th><th>QUALITY</th></tr></thead>
+                  <tbody id="track-table-bottom"><tr><td colspan="8" class="empty">NO TRACK DATA — EXEC TO START</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+            <div id="panel-detail" class="bottom-content">
+              <div id="track-detail-bottom" class="track-detail muted">SELECT A TRACK</div>
+            </div>
+            <div id="panel-alerts" class="bottom-content">
+              <ul id="alert-list-bottom" class="mil-list"><li class="empty">NO ALERTS</li></ul>
+            </div>
+            <div id="panel-fusion" class="bottom-content">
+              <div class="table-scroll">
+                <table class="mil-table">
+                  <thead><tr><th>TRK</th><th>CALLSIGN</th><th>SOURCE</th><th>CORRELATED</th><th>MODE</th></tr></thead>
+                  <tbody id="fusion-table-bottom"><tr><td colspan="5" class="empty">NO FUSION DATA</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+            <div id="panel-audit" class="bottom-content">
+              <ul id="audit-log" class="mil-list audit"><li class="empty">—</li></ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/dashboard.js?v=10"></script>
+  <script src="/static/features.js?v=10"></script>
+  <script src="/static/app.js?v=10"></script>
+</body>
+</html>

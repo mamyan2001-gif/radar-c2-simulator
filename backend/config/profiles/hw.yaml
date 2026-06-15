@@ -1,0 +1,13 @@
+profile: hw
+sample_rate_hz: 10000000
+max_range_m: 60000
+detection_threshold: 0.30
+simulation_dt_s: 0.05
+scenario_seed: 42
+scenario_file: scenarios/default.yaml
+comm_mode: uart
+uart_port: /dev/ttyUSB0
+uart_baud: 115200
+enable_adsb_fusion: false
+enable_multi_radar: false
+geofence_alert_m: 10000

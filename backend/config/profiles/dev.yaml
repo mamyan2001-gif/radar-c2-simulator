@@ -1,0 +1,11 @@
+profile: dev
+sample_rate_hz: 10000000
+max_range_m: 50000
+detection_threshold: 0.20
+simulation_dt_s: 0.05
+scenario_seed: 42
+scenario_file: scenarios/default.yaml
+comm_mode: sim
+enable_adsb_fusion: true
+enable_multi_radar: false
+geofence_alert_m: 8000
