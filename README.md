@@ -1,6 +1,6 @@
 # Radar Command & Control Simulator
 
-[![CI](https://github.com/YOUR_USERNAME/radar-c2-simulator/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_USERNAME/radar-c2-simulator/actions/workflows/ci.yml)
+[![CI](https://github.com/mamyan2001-gif/radar-c2-simulator/actions/workflows/ci.yml/badge.svg)](https://github.com/mamyan2001-gif/radar-c2-simulator/actions/workflows/ci.yml)
 
 Portfolio project demonstrating **end-to-end radar command & control**: FPGA-oriented DSP, multi-target Kalman tracking, military-style operator console, and integration hooks (ASTERIX, JSON, webhooks).
 
@@ -109,4 +109,4 @@ Role header: `X-Operator-Role: controller | viewer`
 
 MIT — see [LICENSE](LICENSE).
 
-Replace `YOUR_USERNAME/radar-c2-simulator` in the CI badge URL after creating the GitHub repository.
+Replace `mamyan2001-gif/radar-c2-simulator` in the CI badge URL if you fork this repository.
